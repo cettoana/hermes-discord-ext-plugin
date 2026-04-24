@@ -1,11 +1,17 @@
 # hermes-discord-ext-plugin
 
-A standalone [Hermes](https://hermes-agent.nousresearch.com) plugin that adds two Discord capabilities as agent tools.
+Typed Discord tools for [Hermes](https://hermes-agent.nousresearch.com) agents — so the agent stays on the tool-call rails instead of escaping to shell + `curl` when it needs Discord features the built-in integration doesn't expose.
 
-## Features
+## Why this exists
 
-- **`create_forum_post`** — create a new thread in a Discord forum channel via `POST /channels/{forum_id}/threads`.
-- **`send_embed_message`** — send a rich-embed message to a text channel via `POST /channels/{channel_id}/messages`, with optional plain content and reply target.
+Hermes's built-in `send_message` handles plain Discord messages and can implicitly create forum threads, but it doesn't expose rich embeds. In practice, when an agent needs an embed, it falls back to running `curl` in the terminal against the Discord API — which leaks `DISCORD_BOT_TOKEN` into shell history and logs, produces fragile nested-JSON calls, and hides the intent from Hermes's structured tool-call log.
+
+This plugin gives the agent named, schema-validated tools for these cases. Even where the built-in technically works (forum posts), an explicit tool routes more reliably from the LLM's perspective — the schema name matches the user's verb, so the agent picks it without having to guess whether a generic tool will do the specific thing.
+
+## Tools
+
+- **`create_forum_post`** — create a forum thread with explicit control over title and auto-archive duration. Prefer this over the built-in when the title must be set exactly (not derived from the message body) or when the post needs a non-default archive window — RFCs, scheduled posts, structured forum workflows.
+- **`send_embed_message`** — send rich embeds (title, description, fields, color, links) to a text channel, with optional plain content and reply target. Validates embed sizes client-side so size violations don't surface as opaque 400s from Discord.
 
 The plugin reads the bot token from the `DISCORD_BOT_TOKEN` environment variable. Errors are returned as JSON with the HTTP status and Discord response body so the calling agent can debug 4xx responses.
 

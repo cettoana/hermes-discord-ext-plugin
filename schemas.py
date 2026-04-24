@@ -1,10 +1,13 @@
 CREATE_FORUM_POST = {
     "name": "create_forum_post",
     "description": (
-        "Create a new forum thread (post) in a Discord forum channel. "
-        "Use when the user wants to start a new topic in a forum-style channel. "
-        "channel_id must point to a forum parent channel, not a regular text channel. "
-        "The initial message body is sent as `content`."
+        "Create a new forum thread in a Discord forum channel with explicit "
+        "control over the thread title and auto-archive duration. "
+        "Prefer this over a generic send_message when the thread title must be "
+        "set exactly (not derived from the message body) or when the post needs "
+        "a non-default archive window — common for RFCs, scheduled posts, and "
+        "structured forum workflows. `channel_id` must point to a forum parent "
+        "channel, not a regular text channel."
     ),
     "parameters": {
         "type": "object",
@@ -37,9 +40,11 @@ CREATE_FORUM_POST = {
 SEND_EMBED_MESSAGE = {
     "name": "send_embed_message",
     "description": (
-        "Send a Discord message containing one or more rich embeds to a text channel. "
-        "Use for structured messages (titles, fields, colors, links). "
-        "Optionally attach plain `content` text and/or reply to an existing message."
+        "Send a Discord message containing one or more rich embeds (structured "
+        "cards with titles, descriptions, fields, colors, and links). "
+        "Use this tool for any Discord embed — do not fall back to shell/curl "
+        "against the Discord API. Optionally attach plain `content` text and/or "
+        "reply to an existing message via `reply_to_message_id`."
     ),
     "parameters": {
         "type": "object",
