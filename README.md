@@ -110,3 +110,7 @@ Successful response:
 - Discord enforces embed size limits (10 embeds per message, 6000 chars total, 25 fields per embed). Only `title`/`description` length are validated client-side; everything else is enforced by the Discord API and surfaced as a `Discord API error 400` with the original body in the error JSON.
 - Rate limits are not currently retried — a 429 returns as `Discord API error 429` with the `retry_after` body so the caller can decide.
 - No guild ID is required: posting is keyed on `channel_id`, and the bot must already have access to the parent guild.
+
+## License
+
+[MIT](LICENSE)
