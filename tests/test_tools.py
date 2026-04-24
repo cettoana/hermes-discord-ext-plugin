@@ -1,37 +1,10 @@
-import io
 import json
 import os
-import sys
 import unittest
-import urllib.error
-from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
 import tools  # noqa: E402
-
-
-def _fake_response(body: dict, status: int = 200):
-    raw = json.dumps(body).encode("utf-8")
-    resp = mock.MagicMock()
-    resp.read.return_value = raw
-    resp.getcode.return_value = status
-    resp.__enter__.return_value = resp
-    resp.__exit__.return_value = False
-    return resp
-
-
-def _fake_http_error(status: int, body: dict):
-    raw = json.dumps(body).encode("utf-8")
-    err = urllib.error.HTTPError(
-        url="https://discord.com/api/v10/x",
-        code=status,
-        msg="err",
-        hdrs=None,  # type: ignore[arg-type]
-        fp=io.BytesIO(raw),
-    )
-    return err
+from tests._fakes import TokenEnvMixin, fake_http_error, fake_response
 
 
 class TokenMissingTests(unittest.TestCase):
@@ -57,18 +30,9 @@ class TokenMissingTests(unittest.TestCase):
         self.assertIn(tools.DISCORD_BOT_TOKEN_ENV, result["error"])
 
 
-class CreateForumPostTests(unittest.TestCase):
-    def setUp(self):
-        self._env = mock.patch.dict(
-            os.environ, {tools.DISCORD_BOT_TOKEN_ENV: "tok"}, clear=True
-        )
-        self._env.start()
-
-    def tearDown(self):
-        self._env.stop()
-
+class CreateForumPostTests(TokenEnvMixin):
     def test_success(self):
-        fake = _fake_response(
+        fake = fake_response(
             {
                 "id": "thread123",
                 "name": "hello",
@@ -104,7 +68,7 @@ class CreateForumPostTests(unittest.TestCase):
         self.assertEqual(req.headers["Authorization"], "Bot tok")
 
     def test_api_400(self):
-        err = _fake_http_error(400, {"message": "Invalid Form Body", "code": 50035})
+        err = fake_http_error(400, {"message": "Invalid Form Body", "code": 50035})
         with mock.patch("tools._client.urllib.request.urlopen", side_effect=err):
             result = json.loads(
                 tools.create_forum_post(
@@ -141,16 +105,7 @@ class CreateForumPostTests(unittest.TestCase):
             self.assertIn("error", result, f"missing={missing}")
 
 
-class SendEmbedMessageTests(unittest.TestCase):
-    def setUp(self):
-        self._env = mock.patch.dict(
-            os.environ, {tools.DISCORD_BOT_TOKEN_ENV: "tok"}, clear=True
-        )
-        self._env.start()
-
-    def tearDown(self):
-        self._env.stop()
-
+class SendEmbedMessageTests(TokenEnvMixin):
     def test_empty_embeds_rejected(self):
         result = json.loads(tools.send_embed_message({"channel_id": "c", "embeds": []}))
         self.assertIn("error", result)
@@ -192,7 +147,7 @@ class SendEmbedMessageTests(unittest.TestCase):
         self.assertIn("error", result)
 
     def test_success_with_reply(self):
-        fake = _fake_response({"id": "msg789", "channel_id": "c"})
+        fake = fake_response({"id": "msg789", "channel_id": "c"})
         with mock.patch(
             "tools._client.urllib.request.urlopen", return_value=fake
         ) as urlopen:

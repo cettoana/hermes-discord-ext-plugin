@@ -1,54 +1,13 @@
-import io
 import json
 import os
-import sys
 import unittest
-import urllib.error
-from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
 import tools  # noqa: E402
+from tests._fakes import TokenEnvMixin, fake_http_error, fake_response
 
 
-def _fake_response(body, status=200):
-    raw = json.dumps(body).encode("utf-8") if body is not None else b""
-    resp = mock.MagicMock()
-    resp.read.return_value = raw
-    resp.getcode.return_value = status
-    resp.__enter__.return_value = resp
-    resp.__exit__.return_value = False
-    return resp
-
-
-def _fake_http_error(status, body):
-    raw = json.dumps(body).encode("utf-8")
-    return urllib.error.HTTPError(
-        url="https://discord.com/api/v10/x",
-        code=status,
-        msg="err",
-        hdrs=None,  # type: ignore[arg-type]
-        fp=io.BytesIO(raw),
-    )
-
-
-class _TokenEnvMixin:
-    """Installs DISCORD_BOT_TOKEN in the environment and clears the delete flag."""
-
-    def setUp(self):
-        self._env = mock.patch.dict(
-            os.environ,
-            {tools.DISCORD_BOT_TOKEN_ENV: "tok"},
-            clear=True,
-        )
-        self._env.start()
-
-    def tearDown(self):
-        self._env.stop()
-
-
-class EditMessageTests(_TokenEnvMixin, unittest.TestCase):
+class EditMessageTests(TokenEnvMixin):
     def test_requires_content_or_embeds(self):
         result = json.loads(tools.edit_message({"channel_id": "c", "message_id": "m"}))
         self.assertIn("error", result)
@@ -77,7 +36,7 @@ class EditMessageTests(_TokenEnvMixin, unittest.TestCase):
         self.assertIn("title", result["error"])
 
     def test_success_content_only(self):
-        fake = _fake_response({"id": "m", "channel_id": "c"})
+        fake = fake_response({"id": "m", "channel_id": "c"})
         with mock.patch(
             "tools._client.urllib.request.urlopen", return_value=fake
         ) as urlopen:
@@ -96,7 +55,7 @@ class EditMessageTests(_TokenEnvMixin, unittest.TestCase):
         self.assertEqual(body, {"content": "updated"})
 
     def test_api_error_passthrough(self):
-        err = _fake_http_error(403, {"message": "Cannot edit this message"})
+        err = fake_http_error(403, {"message": "Cannot edit this message"})
         with mock.patch("tools._client.urllib.request.urlopen", side_effect=err):
             result = json.loads(
                 tools.edit_message(
@@ -107,11 +66,11 @@ class EditMessageTests(_TokenEnvMixin, unittest.TestCase):
         self.assertEqual(result["status"], 403)
 
 
-class DeleteMessageTests(_TokenEnvMixin, unittest.TestCase):
+class DeleteMessageTests(TokenEnvMixin):
     def test_refuses_other_author_without_flag(self):
         # Sequence: GET /users/@me, GET /channels/c/messages/m
-        me = _fake_response({"id": "BOT_ID"})
-        target = _fake_response({"id": "m", "author": {"id": "OTHER_USER"}})
+        me = fake_response({"id": "BOT_ID"})
+        target = fake_response({"id": "m", "author": {"id": "OTHER_USER"}})
         with mock.patch(
             "tools._client.urllib.request.urlopen", side_effect=[me, target]
         ) as urlopen:
@@ -122,13 +81,12 @@ class DeleteMessageTests(_TokenEnvMixin, unittest.TestCase):
         self.assertIn("Refusing to delete", result["error"])
         self.assertEqual(result["author_id"], "OTHER_USER")
         self.assertEqual(result["bot_id"], "BOT_ID")
-        # No DELETE call issued — only the two GETs
         self.assertEqual(urlopen.call_count, 2)
 
     def test_deletes_own_message_without_flag(self):
-        me = _fake_response({"id": "BOT_ID"})
-        target = _fake_response({"id": "m", "author": {"id": "BOT_ID"}})
-        delete = _fake_response(None, status=204)
+        me = fake_response({"id": "BOT_ID"})
+        target = fake_response({"id": "m", "author": {"id": "BOT_ID"}})
+        delete = fake_response(None, status=204)
         with mock.patch(
             "tools._client.urllib.request.urlopen",
             side_effect=[me, target, delete],
@@ -143,7 +101,7 @@ class DeleteMessageTests(_TokenEnvMixin, unittest.TestCase):
         self.assertEqual(delete_req.method, "DELETE")
 
     def test_flag_skips_self_check(self):
-        delete = _fake_response(None, status=204)
+        delete = fake_response(None, status=204)
         with (
             mock.patch.dict(
                 os.environ,
@@ -172,7 +130,7 @@ class DeleteMessageTests(_TokenEnvMixin, unittest.TestCase):
             self.assertIn("error", result, f"missing={missing}")
 
 
-class AddReactionTests(_TokenEnvMixin, unittest.TestCase):
+class AddReactionTests(TokenEnvMixin):
     def test_rejects_slash_in_emoji(self):
         result = json.loads(
             tools.add_reaction(
@@ -191,7 +149,7 @@ class AddReactionTests(_TokenEnvMixin, unittest.TestCase):
         self.assertIn("custom format", result["error"])
 
     def test_unicode_emoji_url_encoded(self):
-        fake = _fake_response(None, status=204)
+        fake = fake_response(None, status=204)
         with mock.patch(
             "tools._client.urllib.request.urlopen", return_value=fake
         ) as urlopen:
@@ -210,7 +168,7 @@ class AddReactionTests(_TokenEnvMixin, unittest.TestCase):
         self.assertTrue(req.full_url.endswith("/@me"))
 
     def test_custom_emoji_preserves_colon(self):
-        fake = _fake_response(None, status=204)
+        fake = fake_response(None, status=204)
         with mock.patch(
             "tools._client.urllib.request.urlopen", return_value=fake
         ) as urlopen:
@@ -227,7 +185,7 @@ class AddReactionTests(_TokenEnvMixin, unittest.TestCase):
         )
 
     def test_api_error_passthrough(self):
-        err = _fake_http_error(404, {"message": "Unknown Message", "code": 10008})
+        err = fake_http_error(404, {"message": "Unknown Message", "code": 10008})
         with mock.patch("tools._client.urllib.request.urlopen", side_effect=err):
             result = json.loads(
                 tools.add_reaction(
@@ -239,9 +197,9 @@ class AddReactionTests(_TokenEnvMixin, unittest.TestCase):
         self.assertEqual(result["body"]["code"], 10008)
 
 
-class RemoveReactionTests(_TokenEnvMixin, unittest.TestCase):
+class RemoveReactionTests(TokenEnvMixin):
     def test_success_uses_delete_method(self):
-        fake = _fake_response(None, status=204)
+        fake = fake_response(None, status=204)
         with mock.patch(
             "tools._client.urllib.request.urlopen", return_value=fake
         ) as urlopen:
@@ -259,6 +217,32 @@ class RemoveReactionTests(_TokenEnvMixin, unittest.TestCase):
         )
         self.assertIn("error", result)
         self.assertIn("emoji", result["error"])
+
+
+class BotIdCacheTests(TokenEnvMixin):
+    """A second delete on the same token must not re-GET /users/@me."""
+
+    def test_second_delete_skips_bot_identity_lookup(self):
+        me = fake_response({"id": "BOT_ID"})
+        target1 = fake_response({"id": "m1", "author": {"id": "BOT_ID"}})
+        delete1 = fake_response(None, status=204)
+        target2 = fake_response({"id": "m2", "author": {"id": "BOT_ID"}})
+        delete2 = fake_response(None, status=204)
+        with mock.patch(
+            "tools._client.urllib.request.urlopen",
+            side_effect=[me, target1, delete1, target2, delete2],
+        ) as urlopen:
+            r1 = json.loads(
+                tools.delete_message({"channel_id": "c", "message_id": "m1"})
+            )
+            r2 = json.loads(
+                tools.delete_message({"channel_id": "c", "message_id": "m2"})
+            )
+        self.assertTrue(r1["success"])
+        self.assertTrue(r2["success"])
+        # First delete: GET @me + GET target + DELETE = 3 calls.
+        # Second delete: GET target + DELETE = 2 calls (bot ID cached).
+        self.assertEqual(urlopen.call_count, 5)
 
 
 if __name__ == "__main__":

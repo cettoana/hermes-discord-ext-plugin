@@ -16,6 +16,11 @@ MESSAGE_CONTENT_MAX = 2000
 
 _CUSTOM_EMOJI_RE = re.compile(r"^[a-zA-Z0-9_]{2,32}:\d{15,20}$")
 
+# Bot identity is immutable per token, but the token can rotate. Keying the
+# cache on the token string means rotation produces a different key and
+# stale entries are never reused against a new token.
+_BOT_ID_CACHE: dict[str, str] = {}
+
 
 def _err(msg, **extra):
     payload = {"error": msg}
@@ -28,6 +33,21 @@ def _get_token():
     if not token:
         return None, _err(f"{DISCORD_BOT_TOKEN_ENV} environment variable is not set")
     return token, None
+
+
+def _resolve_bot_id(token):
+    """Return the bot's user ID, caching per-token to avoid repeat GET /users/@me."""
+    cached = _BOT_ID_CACHE.get(token)
+    if cached:
+        return cached, None
+    me, err = _request("GET", "/users/@me", token)
+    if err:
+        return None, err
+    bot_id = me.get("id") if isinstance(me, dict) else None
+    if not bot_id:
+        return None, _err("Could not resolve bot identity from /users/@me")
+    _BOT_ID_CACHE[token] = bot_id
+    return bot_id, None
 
 
 def _require_str(args, key):

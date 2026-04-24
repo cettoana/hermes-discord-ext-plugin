@@ -20,8 +20,7 @@ def _reaction_path(channel_id, message_id, emoji):
     return f"/channels/{channel_id}/messages/{message_id}/reactions/{encoded}/@me"
 
 
-@_safe_handler
-def add_reaction(args: dict, **kwargs) -> str:
+def _react(method, args):
     channel_id, err = _require_str(args, "channel_id")
     if err:
         return err
@@ -36,7 +35,7 @@ def add_reaction(args: dict, **kwargs) -> str:
     if token_err:
         return token_err
 
-    _, err = _request("PUT", _reaction_path(channel_id, message_id, emoji), token)
+    _, err = _request(method, _reaction_path(channel_id, message_id, emoji), token)
     if err:
         return err
 
@@ -48,33 +47,13 @@ def add_reaction(args: dict, **kwargs) -> str:
             "emoji": emoji,
         }
     )
+
+
+@_safe_handler
+def add_reaction(args: dict, **kwargs) -> str:
+    return _react("PUT", args)
 
 
 @_safe_handler
 def remove_reaction(args: dict, **kwargs) -> str:
-    channel_id, err = _require_str(args, "channel_id")
-    if err:
-        return err
-    message_id, err = _require_str(args, "message_id")
-    if err:
-        return err
-    emoji, err = _require_emoji(args)
-    if err:
-        return err
-
-    token, token_err = _get_token()
-    if token_err:
-        return token_err
-
-    _, err = _request("DELETE", _reaction_path(channel_id, message_id, emoji), token)
-    if err:
-        return err
-
-    return json.dumps(
-        {
-            "success": True,
-            "channel_id": channel_id,
-            "message_id": message_id,
-            "emoji": emoji,
-        }
-    )
+    return _react("DELETE", args)

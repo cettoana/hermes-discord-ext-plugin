@@ -193,7 +193,11 @@ REMOVE_REACTION = {
             },
             "emoji": {
                 "type": "string",
-                "description": ("Unicode emoji or custom emoji in `name:id` format."),
+                "description": (
+                    "Unicode emoji or custom emoji in `name:id` format. "
+                    "Do not URL-encode; the plugin encodes it before calling "
+                    "Discord."
+                ),
             },
         },
         "required": ["channel_id", "message_id", "emoji"],

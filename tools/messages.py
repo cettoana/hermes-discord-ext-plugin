@@ -8,6 +8,7 @@ from ._client import (
     _get_token,
     _request,
     _require_str,
+    _resolve_bot_id,
     _safe_handler,
     _validate_embeds,
 )
@@ -127,16 +128,13 @@ def delete_message(args: dict, **kwargs) -> str:
         return token_err
 
     # Self-gate: refuse to delete messages the bot didn't author, unless the
-    # user has explicitly opted into moderation-style deletes. Two extra GETs
-    # (bot identity + target message) are cheap insurance against an agent
-    # being tricked into erasing other users' posts.
+    # user has explicitly opted into moderation-style deletes. The bot-identity
+    # GET is cached per token (see _resolve_bot_id); the target-message GET
+    # still runs every call because authorship is per-message.
     if not _allow_delete_others():
-        me, err = _request("GET", "/users/@me", token)
+        bot_id, err = _resolve_bot_id(token)
         if err:
             return err
-        bot_id = me.get("id") if isinstance(me, dict) else None
-        if not bot_id:
-            return _err("Could not resolve bot identity from /users/@me")
 
         target, err = _request(
             "GET", f"/channels/{channel_id}/messages/{message_id}", token
