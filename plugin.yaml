@@ -1,13 +1,23 @@
 name: discord-ext
-version: 0.1.0
-description: Discord extension plugin for Hermes (forum post + embed message)
+version: 0.2.0
+description: Typed Discord tools for Hermes (forum posts, embeds, edits, deletes, reactions)
 author: cettoana
 provides_tools:
   - create_forum_post
   - send_embed_message
+  - edit_message
+  - delete_message
+  - add_reaction
+  - remove_reaction
 provides_hooks: []
 requires_env:
   - name: DISCORD_BOT_TOKEN
     description: Discord bot token used to authenticate API calls
     url: https://discord.com/developers/applications
     secret: true
+  - name: DISCORD_EXT_ALLOW_DELETE_OTHERS
+    description: >-
+      Set to "true" to allow delete_message to delete messages the bot did not
+      author (requires the bot to have MANAGE_MESSAGES on the target channel).
+      Unset or anything else keeps the safe default: bot-authored messages only.
+    secret: false

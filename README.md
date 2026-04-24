@@ -12,6 +12,9 @@ This plugin gives the agent named, schema-validated tools for these cases. Even 
 
 - **`create_forum_post`** — create a forum thread with explicit control over title and auto-archive duration. Prefer this over the built-in when the title must be set exactly (not derived from the message body) or when the post needs a non-default archive window — RFCs, scheduled posts, structured forum workflows.
 - **`send_embed_message`** — send rich embeds (title, description, fields, color, links) to a text channel, with optional plain content and reply target. Validates embed sizes client-side so size violations don't surface as opaque 400s from Discord.
+- **`edit_message`** — edit a message the bot previously sent. Update the text `content` and/or replace the `embeds` array. Use to update status posts in place ("deploying…" → "deployed ✓") instead of spamming new messages.
+- **`delete_message`** — delete a Discord message. **Self-gated by default:** refuses to delete messages the bot didn't author. Set `DISCORD_EXT_ALLOW_DELETE_OTHERS=true` to opt into moderation-style deletes.
+- **`add_reaction`** / **`remove_reaction`** — add or remove an emoji reaction as the bot. Accepts unicode emoji (e.g. `👍`) or custom emoji in `name:id` format. Useful for lightweight acknowledgements, votes, or status signals without posting text.
 
 The plugin reads the bot token from the `DISCORD_BOT_TOKEN` environment variable. Errors are returned as JSON with the HTTP status and Discord response body so the calling agent can debug 4xx responses.
 
@@ -112,6 +115,10 @@ Successful response:
 - Requires a bot user that is a **member of the target guild** with the right permissions:
   - `create_forum_post`: `View Channel`, `Send Messages in Threads`, `Create Public Threads` on the forum channel.
   - `send_embed_message`: `View Channel`, `Send Messages`, `Embed Links` (and `Read Message History` if replying).
+  - `edit_message`: bot can only edit its own messages (Discord enforces this).
+  - `delete_message`: bot-authored messages by default; moderation deletes of others' messages require `MANAGE_MESSAGES` on the channel **and** `DISCORD_EXT_ALLOW_DELETE_OTHERS=true`.
+  - `add_reaction` / `remove_reaction`: `Add Reactions` on the channel; `remove_reaction` only removes the bot's own reaction.
+- **`DISCORD_EXT_ALLOW_DELETE_OTHERS`** — opt-in env var for moderation deletes. Safe default (unset / anything except `true`) keeps `delete_message` restricted to bot-authored messages. When set, the plugin skips the self-author check and lets Discord's permission system be the only gate.
 - `auto_archive_duration` values `4320` and `10080` historically required a boosted guild; modern Discord allows them on all guilds, but a 400 may still surface if the guild has unusual settings.
 - Discord enforces embed size limits (10 embeds per message, 6000 chars total, 25 fields per embed). Only `title`/`description` length are validated client-side; everything else is enforced by the Discord API and surfaced as a `Discord API error 400` with the original body in the error JSON.
 - Rate limits are not currently retried — a 429 returns as `Discord API error 429` with the `retry_after` body so the caller can decide.
