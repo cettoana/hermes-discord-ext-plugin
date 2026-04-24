@@ -74,3 +74,133 @@ SEND_EMBED_MESSAGE = {
         "required": ["channel_id", "embeds"],
     },
 }
+
+EDIT_MESSAGE = {
+    "name": "edit_message",
+    "description": (
+        "Edit a Discord message previously sent by this bot. Update the text "
+        "`content` and/or replace the `embeds` array. Use this to update status "
+        "posts in place (e.g. 'deploying…' → 'deployed ✓') instead of spamming "
+        "new messages. At least one of `content` or `embeds` must be provided. "
+        "Discord only allows bots to edit their own messages."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "channel_id": {
+                "type": "string",
+                "description": "ID of the channel the message lives in.",
+            },
+            "message_id": {
+                "type": "string",
+                "description": "ID of the message to edit.",
+            },
+            "content": {
+                "type": "string",
+                "description": (
+                    "New plain-text content (<= 2000 chars). "
+                    "Omit to keep existing content."
+                ),
+            },
+            "embeds": {
+                "type": "array",
+                "items": {"type": "object"},
+                "description": (
+                    "New embeds array, replaces existing embeds. "
+                    "Omit to keep existing embeds."
+                ),
+            },
+        },
+        "required": ["channel_id", "message_id"],
+    },
+}
+
+DELETE_MESSAGE = {
+    "name": "delete_message",
+    "description": (
+        "Delete a Discord message. By default the plugin refuses to delete "
+        "messages the bot did not author; set the environment variable "
+        "DISCORD_EXT_ALLOW_DELETE_OTHERS=true to opt into moderation deletes "
+        "(requires the bot to have the MANAGE_MESSAGES permission on the "
+        "channel). Deletion is permanent."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "channel_id": {
+                "type": "string",
+                "description": "ID of the channel the message lives in.",
+            },
+            "message_id": {
+                "type": "string",
+                "description": "ID of the message to delete.",
+            },
+        },
+        "required": ["channel_id", "message_id"],
+    },
+}
+
+ADD_REACTION = {
+    "name": "add_reaction",
+    "description": (
+        "Add an emoji reaction to a Discord message as this bot. Reacts as the "
+        "bot itself — cannot react on behalf of other users. Use for "
+        "lightweight acknowledgements, votes, or status signals without "
+        "posting text. `emoji` accepts either a single unicode emoji (e.g. "
+        "'👍', '🚀') or a custom emoji in `name:id` format (e.g. "
+        "'partyparrot:123456789012345678')."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "channel_id": {
+                "type": "string",
+                "description": "ID of the channel the message lives in.",
+            },
+            "message_id": {
+                "type": "string",
+                "description": "ID of the message to react to.",
+            },
+            "emoji": {
+                "type": "string",
+                "description": (
+                    "Unicode emoji or custom emoji in `name:id` format. "
+                    "Do not URL-encode; the plugin encodes it before calling "
+                    "Discord."
+                ),
+            },
+        },
+        "required": ["channel_id", "message_id", "emoji"],
+    },
+}
+
+REMOVE_REACTION = {
+    "name": "remove_reaction",
+    "description": (
+        "Remove an emoji reaction that this bot previously added to a Discord "
+        "message. Only removes the bot's own reaction — does not affect other "
+        "users' reactions. `emoji` format matches `add_reaction`."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "channel_id": {
+                "type": "string",
+                "description": "ID of the channel the message lives in.",
+            },
+            "message_id": {
+                "type": "string",
+                "description": "ID of the message to remove the reaction from.",
+            },
+            "emoji": {
+                "type": "string",
+                "description": (
+                    "Unicode emoji or custom emoji in `name:id` format. "
+                    "Do not URL-encode; the plugin encodes it before calling "
+                    "Discord."
+                ),
+            },
+        },
+        "required": ["channel_id", "message_id", "emoji"],
+    },
+}

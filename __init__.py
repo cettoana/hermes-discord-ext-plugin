@@ -5,16 +5,21 @@ except ImportError:
     import tools  # type: ignore[no-redef]
 
 
+_TOOLS = [
+    ("create_forum_post", "CREATE_FORUM_POST", "create_forum_post"),
+    ("send_embed_message", "SEND_EMBED_MESSAGE", "send_embed_message"),
+    ("edit_message", "EDIT_MESSAGE", "edit_message"),
+    ("delete_message", "DELETE_MESSAGE", "delete_message"),
+    ("add_reaction", "ADD_REACTION", "add_reaction"),
+    ("remove_reaction", "REMOVE_REACTION", "remove_reaction"),
+]
+
+
 def register(ctx):
-    ctx.register_tool(
-        name="create_forum_post",
-        toolset="discord",
-        schema=schemas.CREATE_FORUM_POST,
-        handler=tools.create_forum_post,
-    )
-    ctx.register_tool(
-        name="send_embed_message",
-        toolset="discord",
-        schema=schemas.SEND_EMBED_MESSAGE,
-        handler=tools.send_embed_message,
-    )
+    for tool_name, schema_name, handler_name in _TOOLS:
+        ctx.register_tool(
+            name=tool_name,
+            toolset="discord",
+            schema=getattr(schemas, schema_name),
+            handler=getattr(tools, handler_name),
+        )
