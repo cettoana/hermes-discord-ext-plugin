@@ -218,6 +218,18 @@ class RemoveReactionTests(TokenEnvMixin):
         self.assertIn("error", result)
         self.assertIn("emoji", result["error"])
 
+    def test_api_error_passthrough(self):
+        err = fake_http_error(404, {"message": "Unknown Reaction", "code": 10014})
+        with mock.patch("tools._client.urllib.request.urlopen", side_effect=err):
+            result = json.loads(
+                tools.remove_reaction(
+                    {"channel_id": "c", "message_id": "m", "emoji": "👍"}
+                )
+            )
+        self.assertIn("error", result)
+        self.assertEqual(result["status"], 404)
+        self.assertEqual(result["body"]["code"], 10014)
+
 
 class BotIdCacheTests(TokenEnvMixin):
     """A second delete on the same token must not re-GET /users/@me."""

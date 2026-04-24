@@ -4,7 +4,7 @@ Guidance for Claude Code (and future contributors) when working in this repo.
 
 ## What this repo is
 
-A standalone [Hermes](https://hermes-agent.nousresearch.com) plugin (`discord-ext`) that extends the built-in Discord integration with additional tools. v0.2.0 ships six tools: `create_forum_post`, `send_embed_message`, `edit_message`, `delete_message`, `add_reaction`, `remove_reaction`. Designed to grow as more Discord API gaps surface.
+A standalone [Hermes](https://hermes-agent.nousresearch.com) plugin (`discord-ext`) that extends the built-in Discord integration with additional tools across forums, messages, and reactions. The authoritative tool inventory lives in `plugin.yaml` (`provides_tools`) and `CHANGELOG.md` — check there rather than duplicating the list here. Designed to grow as more Discord API gaps surface.
 
 This is **not** a fork of Hermes core. Do not edit Hermes runtime files — every change lives in this repo and is loaded by Hermes via the plugin system.
 
@@ -21,7 +21,7 @@ Use `WebFetch` to pull the latest version of these pages before making structura
 
 These rules come from the official guide and are non-negotiable for the plugin to load:
 
-1. **File layout** at the repo root: `plugin.yaml`, `__init__.py`, `schemas.py`, `tools.py`.
+1. **File layout** at the repo root: `plugin.yaml`, `__init__.py`, `schemas.py`, and a `tools/` package (v0.1 used a flat `tools.py`; either is acceptable per the Hermes spec).
 2. **`__init__.py`** exposes `def register(ctx):` and wires tools via `ctx.register_tool(name=, toolset=, schema=, handler=)`.
 3. **Handler signature** is `def handler(args: dict, **kwargs) -> str` — `**kwargs` is mandatory for forward compat.
 4. **Always return a JSON string.** Success and errors alike. Never raise — wrap everything in `try/except` and return `json.dumps({"error": ...})`.
@@ -31,7 +31,7 @@ These rules come from the official guide and are non-negotiable for the plugin t
 ## Project-specific conventions
 
 - **Stdlib only.** No `requests`, no `discord.py`, no third-party deps. Use `urllib.request` / `urllib.error` / `json` / `os`.
-- **All HTTP goes through `tools._request`.** It centralizes auth headers, JSON encoding, and HTTPError → error-JSON mapping. New tools should use it rather than calling `urlopen` directly.
+- **All HTTP goes through `tools._client._request`.** It centralizes auth headers, JSON encoding, and HTTPError → error-JSON mapping. New tools should use it rather than calling `urlopen` directly.
 - **Discord API base is v10** (`https://discord.com/api/v10`). Don't pin to a different version without a migration note.
 - **Error JSON for API failures must include `status` and `body`** so callers can debug 4xx responses without re-running.
 - **No comments explaining what code does.** Only add a comment when the *why* is non-obvious (a Discord quirk, a permission gotcha, a workaround for a known bug).

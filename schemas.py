@@ -143,7 +143,8 @@ DELETE_MESSAGE = {
 ADD_REACTION = {
     "name": "add_reaction",
     "description": (
-        "Add an emoji reaction to a Discord message as this bot. Use for "
+        "Add an emoji reaction to a Discord message as this bot. Reacts as the "
+        "bot itself — cannot react on behalf of other users. Use for "
         "lightweight acknowledgements, votes, or status signals without "
         "posting text. `emoji` accepts either a single unicode emoji (e.g. "
         "'👍', '🚀') or a custom emoji in `name:id` format (e.g. "

@@ -47,6 +47,6 @@ def create_forum_post(args: dict, **kwargs) -> str:
             "success": True,
             "thread_id": thread.get("id"),
             "thread_name": thread.get("name"),
-            "parent_id": thread.get("parent_id", channel_id),
+            "parent_id": thread.get("parent_id"),
         }
     )

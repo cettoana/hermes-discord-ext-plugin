@@ -19,8 +19,8 @@ All notable changes to `discord-ext` will be documented here. Format loosely fol
 - `emoji` input for reactions is validated and URL-encoded before being interpolated into the Discord API path. Rejects values containing `/`, `?`, or `#`, and rejects custom-emoji shapes that don't match `^[a-zA-Z0-9_]{2,32}:\d{15,20}$`.
 
 ### Tests
-- 16 new tests covering success paths, Discord API error passthroughs, and per-tool validation rules (including the delete self-gate both with and without the flag, and emoji URL-encoding correctness).
-- Total: 27 tests, all passing under Python 3.11 and 3.13 in CI.
+- New tests covering success paths, Discord API error passthroughs, per-tool validation rules (including the delete self-gate both with and without the flag), emoji URL-encoding correctness, and the bot-ID cache behavior.
+- Full suite passes under Python 3.11 and 3.13 in CI.
 
 ## [0.1.0] — 2026-04-24
 

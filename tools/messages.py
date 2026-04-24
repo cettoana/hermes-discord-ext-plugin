@@ -104,7 +104,7 @@ def edit_message(args: dict, **kwargs) -> str:
     return json.dumps(
         {
             "success": True,
-            "message_id": msg.get("id", message_id),
+            "message_id": msg.get("id"),
             "channel_id": msg.get("channel_id", channel_id),
         }
     )
@@ -128,9 +128,7 @@ def delete_message(args: dict, **kwargs) -> str:
         return token_err
 
     # Self-gate: refuse to delete messages the bot didn't author, unless the
-    # user has explicitly opted into moderation-style deletes. The bot-identity
-    # GET is cached per token (see _resolve_bot_id); the target-message GET
-    # still runs every call because authorship is per-message.
+    # user has explicitly opted into moderation-style deletes.
     if not _allow_delete_others():
         bot_id, err = _resolve_bot_id(token)
         if err:

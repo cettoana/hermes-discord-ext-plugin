@@ -42,7 +42,7 @@ export DISCORD_BOT_TOKEN="your-bot-token"
 Restart Hermes (or run `/plugins` in a session) and you should see:
 
 ```
-Plugins (1):  ✓ discord-ext v0.1.0 (2 tools, 0 hooks)
+Plugins (1):  ✓ discord-ext v0.2.0 (6 tools, 0 hooks)
 ```
 
 ## Manage
