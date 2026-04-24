@@ -1,0 +1,13 @@
+name: discord-ext
+version: 0.1.0
+description: Discord extension plugin for Hermes (forum post + embed message)
+author: cettoana
+provides_tools:
+  - create_forum_post
+  - send_embed_message
+provides_hooks: []
+requires_env:
+  - name: DISCORD_BOT_TOKEN
+    description: Discord bot token used to authenticate API calls
+    url: https://discord.com/developers/applications
+    secret: true
