@@ -75,7 +75,9 @@ class CreateForumPostTests(unittest.TestCase):
                 "parent_id": "channel456",
             }
         )
-        with mock.patch("tools.urllib.request.urlopen", return_value=fake) as urlopen:
+        with mock.patch(
+            "tools._client.urllib.request.urlopen", return_value=fake
+        ) as urlopen:
             result = json.loads(
                 tools.create_forum_post(
                     {
@@ -103,7 +105,7 @@ class CreateForumPostTests(unittest.TestCase):
 
     def test_api_400(self):
         err = _fake_http_error(400, {"message": "Invalid Form Body", "code": 50035})
-        with mock.patch("tools.urllib.request.urlopen", side_effect=err):
+        with mock.patch("tools._client.urllib.request.urlopen", side_effect=err):
             result = json.loads(
                 tools.create_forum_post(
                     {
@@ -191,7 +193,9 @@ class SendEmbedMessageTests(unittest.TestCase):
 
     def test_success_with_reply(self):
         fake = _fake_response({"id": "msg789", "channel_id": "c"})
-        with mock.patch("tools.urllib.request.urlopen", return_value=fake) as urlopen:
+        with mock.patch(
+            "tools._client.urllib.request.urlopen", return_value=fake
+        ) as urlopen:
             result = json.loads(
                 tools.send_embed_message(
                     {
