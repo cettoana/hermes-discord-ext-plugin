@@ -14,14 +14,14 @@ The plugin reads the bot token from the `DISCORD_BOT_TOKEN` environment variable
 ### Option A: clone into the Hermes plugins directory
 
 ```bash
-git clone https://github.com/<you>/hermes-discord-ext-plugin.git \
+git clone https://github.com/cettoana/hermes-discord-ext-plugin.git \
   ~/.hermes/plugins/discord-ext
 ```
 
 ### Option B: install from a Git URL via the CLI
 
 ```bash
-hermes plugins install https://github.com/<you>/hermes-discord-ext-plugin.git
+hermes plugins install cettoana/hermes-discord-ext-plugin
 ```
 
 Then export your bot token (the plugin reads it from the env at call time):
