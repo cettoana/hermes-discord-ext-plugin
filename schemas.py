@@ -11,7 +11,7 @@ CREATE_FORUM_POST = {
         "properties": {
             "channel_id": {
                 "type": "string",
-                "description": "ID of the forum parent channel to create the thread in.",
+                "description": "ID of the forum parent channel for the new thread.",
             },
             "title": {
                 "type": "string",
@@ -59,7 +59,7 @@ SEND_EMBED_MESSAGE = {
             },
             "content": {
                 "type": "string",
-                "description": "Optional plain-text content to send alongside the embeds.",
+                "description": "Optional plain text to send alongside the embeds.",
             },
             "reply_to_message_id": {
                 "type": "string",

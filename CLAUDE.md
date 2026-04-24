@@ -43,15 +43,28 @@ These rules come from the official guide and are non-negotiable for the plugin t
 3. Register it in `__init__.py` under the `discord` toolset.
 4. Add unit tests in `tests/test_tools.py`: at minimum a success path, an API error path, and one validation failure.
 5. Update `README.md` features list and add an example tool call.
-6. Run `python3 -m unittest tests.test_tools -v` — must stay green.
+6. Run `python -m unittest tests.test_tools -v` — must stay green.
 
 If the tool count grows past ~5, consider extracting `discord_client.py` and splitting `tools.py` by domain (messages / forums / moderation). Don't pre-refactor.
 
 ## Testing
 
-- `python3 -m unittest tests.test_tools -v` runs the full suite.
+- `python -m unittest tests.test_tools -v` runs the full suite.
 - Tests must not hit the real Discord API. Patch `tools.urllib.request.urlopen` with `unittest.mock`.
 - Token-missing paths must be covered for every new tool.
+
+## Linting & formatting
+
+Ruff handles both. Install once: `pip install "ruff>=0.6"` (or `pip install -e ".[dev]"`).
+
+- `ruff check .` — lint (run before every commit).
+- `ruff check --fix .` — lint with autofixes.
+- `ruff format .` — format.
+- `ruff format --check .` — verify formatting without writing (what CI runs).
+
+Config lives in `pyproject.toml` (line length 88, target Python 3.11, rule set: `E`, `F`, `I`, `B`, `SIM`, `UP`). Tests have `E501` relaxed.
+
+CI (`.github/workflows/ci.yml`) runs `ruff check`, `ruff format --check`, and the unittest suite on every push/PR to `master`/`main`. Keep all three green.
 
 ## Local install / iteration
 

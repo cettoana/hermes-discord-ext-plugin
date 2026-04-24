@@ -38,6 +38,7 @@ def _safe_handler(fn):
             return fn(args, **kwargs)
         except Exception as e:
             return _err(f"Unexpected error in {fn.__name__}: {type(e).__name__}: {e}")
+
     return wrapper
 
 
@@ -51,7 +52,10 @@ def _safe_json(raw):
 
 
 def _request(method, path, token, body=None):
-    """Perform a Discord REST call. Returns (parsed_json_or_text, error_json_str_or_None)."""
+    """Perform a Discord REST call.
+
+    Returns (parsed_json_or_text, error_json_str_or_None).
+    """
     url = f"{DISCORD_API_BASE}{path}"
     data = None
     headers = {
@@ -113,12 +117,14 @@ def create_forum_post(args: dict, **kwargs) -> str:
         return err
 
     thread = parsed if isinstance(parsed, dict) else {}
-    return json.dumps({
-        "success": True,
-        "thread_id": thread.get("id"),
-        "thread_name": thread.get("name"),
-        "parent_id": thread.get("parent_id", channel_id),
-    })
+    return json.dumps(
+        {
+            "success": True,
+            "thread_id": thread.get("id"),
+            "thread_name": thread.get("name"),
+            "parent_id": thread.get("parent_id", channel_id),
+        }
+    )
 
 
 @_safe_handler
@@ -145,14 +151,19 @@ def send_embed_message(args: dict, **kwargs) -> str:
         if not isinstance(embed, dict):
             return _err(f"embeds[{i}] must be an object")
         title = embed.get("title")
-        if title is not None and (not isinstance(title, str) or len(title) > EMBED_TITLE_MAX):
-            return _err(f"embeds[{i}].title must be a string <= {EMBED_TITLE_MAX} chars")
+        if title is not None and (
+            not isinstance(title, str) or len(title) > EMBED_TITLE_MAX
+        ):
+            return _err(
+                f"embeds[{i}].title must be a string <= {EMBED_TITLE_MAX} chars"
+            )
         description = embed.get("description")
         if description is not None and (
             not isinstance(description, str) or len(description) > EMBED_DESCRIPTION_MAX
         ):
             return _err(
-                f"embeds[{i}].description must be a string <= {EMBED_DESCRIPTION_MAX} chars"
+                f"embeds[{i}].description must be a string "
+                f"<= {EMBED_DESCRIPTION_MAX} chars"
             )
 
     body: dict = {"embeds": embeds}
@@ -169,8 +180,10 @@ def send_embed_message(args: dict, **kwargs) -> str:
         return err
 
     msg = parsed if isinstance(parsed, dict) else {}
-    return json.dumps({
-        "success": True,
-        "message_id": msg.get("id"),
-        "channel_id": msg.get("channel_id", channel_id),
-    })
+    return json.dumps(
+        {
+            "success": True,
+            "message_id": msg.get("id"),
+            "channel_id": msg.get("channel_id", channel_id),
+        }
+    )
